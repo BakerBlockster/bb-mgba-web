@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Play GBA Online (mGBA-Web)</title>
+<style>
+  body {
+    background: #111;
+    color: #eee;
+    font-family: sans-serif;
+    text-align: center;
+    margin: 0;
+    padding: 0;
+  }
+  #screen {
+    display: block;
+    margin: 20px auto;
+    width: 480px;
+    height: 320px;
+    background: black;
+    border: 2px solid #444;
+  }
+  input[type=file] {
+    margin-top: 20px;
+  }
+</style>
+</head>
+<body>
+  <h1>mGBA Web Player</h1>
+  <canvas id="screen"></canvas>
+  <br>
+  <input type="file" id="romInput" accept=".gba">
+  <p>Select a <b>.gba</b> file to start playing!</p>
+  
+  <script src="mgba.js"></script>
+  <script>
+    const canvas = document.getElementById('screen');
+    const romInput = document.getElementById('romInput');
+
+    let emulator = null;
+
+    async function initEmulator(romBuffer) {
+      if (!emulator) {
+        emulator = await mgba({
+          canvas: canvas,
+          locateFile: (path) => path
+        });
+      }
+
+      // Load ROM into virtual FS
+      emulator.FS.writeFile('game.gba', new Uint8Array(romBuffer));
+      emulator.ccall('main', null, ['string'], ['game.gba']);
+    }
+
+    romInput.addEventListener('change', async (event) => {
+      const file = event.target.files[0];
+      if (file) {
+        const romBuffer = await file.arrayBuffer();
+        initEmulator(romBuffer);
+      }
+    });
+  </script>
+</body>
+</html>
